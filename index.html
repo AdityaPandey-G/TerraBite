@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Food Jam — Swiggy Campus</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            swiggy: {
+              orange: '#FC8019',
+              orangeDark: '#E06B0B',
+              mint: '#1BA672',
+              mintBright: '#22C55E',
+              amber: '#F59E0B',
+              red: '#EF4444'
+            }
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --outer-bg: #070709;
+      --app-bg: #111114;
+      --surface: #18181D;
+      --elevated: #1C1C22;
+      --border: #2B2B34;
+      --text-main: #F4F4F5;
+      --text-muted: #9CA3AF;
+      --table-grad: linear-gradient(160deg, #22222A 0%, #191920 65%, #15151B 100%);
+      --table-shadow: 0 18px 34px -10px rgba(0, 0, 0, 0.72), 0 0 24px rgba(252, 128, 25, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.07);
+      --strip-bg: rgba(24, 24, 29, 0.72);
+      --glass-bg: rgba(24, 24, 29, 0.92);
+    }
+
+    html.light {
+      --outer-bg: #EAE7E1;
+      --app-bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --elevated: #F3F1EC;
+      --border: #E5E2DA;
+      --text-main: #1C1C1C;
+      --text-muted: #686B78;
+      --table-grad: linear-gradient(160deg, #F6F4EF 0%, #ECE8DF 100%);
+      --table-shadow: 0 14px 26px -8px rgba(28, 28, 28, 0.12), inset 0 2px 6px rgba(255, 255, 255, 0.95);
+      --strip-bg: #F4F2EC;
+      --glass-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: var(--outer-bg);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    /* True Mobile Form-Factor PWA Container */
+    .app-shell {
+      height: 100dvh;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      background-color: var(--app-bg);
+      background-image: radial-gradient(circle at 50% 34%, rgba(252, 128, 25, 0.06) 0%, transparent 55%);
+    }
+
+    @media (min-width: 461px) {
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: 0 0 50px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    .bg-surface { background-color: var(--surface); }
+    .bg-elevated { background-color: var(--elevated); }
+    .bg-strip { background-color: var(--strip-bg); }
+    .bg-glass { background-color: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .border-theme { border-color: var(--border); }
+    .text-main { color: var(--text-main); }
+    .text-muted { color: var(--text-muted); }
+
+    /* Oval Dining Table */
+    .dining-table {
+      background: var(--table-grad);
+      border: 1px solid var(--border);
+      box-shadow: var(--table-shadow);
+    }
+
+    /* Avatar Ring States */
+    .ring-ready {
+      border: 2.5px solid #1BA672;
+      box-shadow: 0 0 10px rgba(27, 166, 114, 0.32);
+    }
+    .ring-waiting {
+      border: 2px dashed #F59E0B;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.14);
+    }
+
+    /* Scale Dining Arena smoothly on very short mobile screens */
+    .table-stage {
+      width: 336px;
+      height: 326px;
+      position: relative;
+      flex-shrink: 0;
+      transform-origin: center center;
+    }
+    @media (max-height: 700px) {
+      .table-stage {
+        transform: scale(0.88);
+      }
+    }
+    @media (max-height: 620px) {
+      .table-stage {
+        transform: scale(0.78);
+      }
+    }
+
+    /* Animations */
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(18deg); }
+      30% { transform: rotate(-16deg); }
+      45% { transform: rotate(12deg); }
+      60% { transform: rotate(-8deg); }
+    }
+    .animate-bell {
+      animation: bellRing 0.65s ease-in-out;
+    }
+
+    @keyframes pulseOrange {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(252, 128, 25, 0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(252, 128, 25, 0); }
+    }
+    .bell-ready-glow {
+      animation: pulseOrange 1.8s infinite;
+    }
+
+    @keyframes cardHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(252, 128, 25, 0.75); border-color: #FC8019; }
+      50% { box-shadow: 0 0 16px 2px rgba(252, 128, 25, 0.45); border-color: #FC8019; }
+      100% { box-shadow: 0 0 0 0 rgba(252, 128, 25, 0); border-color: var(--border); }
+    }
+    .new-member-glow {
+      animation: cardHighlight 1.8s ease-out;
+    }
+
+    /* Drawer Transition */
+    .drawer-sheet {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Sleek Hidden Scrollbar for Horizontal Strip & Drawer */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Safe Area Padding for Bottom CTA */
+    .safe-bottom {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- True Mobile Form-Factor App Shell -->
+  <div class="app-shell" id="appShell">
+
+    <!-- 1. COMPACT TOP HEADER & THREE-DOT DEMO MENU -->
+    <header class="px-3.5 pt-3 pb-2.5 flex items-center justify-between gap-2 border-b border-theme bg-surface/80 shrink-0 z-30">
+      <!-- Left: Brand + Room Name + Code + Subtitle -->
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-swiggy-orange to-swiggy-orangeDark flex items-center justify-center text-white font-display font-extrabold text-[11px] shrink-0 shadow-sm">
+            FJ
+          </div>
+          <h1 class="font-display font-extrabold text-[15px] tracking-tight text-main truncate">
+            'Foodies'
+          </h1>
+          <button
+            onclick="copyRoomCode()"
+            class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-elevated border border-theme text-[10px] font-semibold text-main active:scale-95 transition shrink-0"
+          >
+            <span>Code: <strong class="text-swiggy-orange">5040</strong></span>
+            <svg class="w-2.5 h-2.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="flex items-center gap-1 mt-1 text-[10.5px] font-medium text-muted truncate">
+          <span>📍 Block B Gate</span>
+          <span class="opacity-40">•</span>
+          <span class="text-swiggy-mint font-semibold">Student Rewards</span>
+        </div>
+      </div>
+
+      <!-- Right: Live Status Pill + Three-Dot Menu Button -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="bg-elevated border border-theme rounded-xl px-2.5 py-1 flex flex-col items-end leading-tight">
+          <div class="flex items-center gap-1 text-[10px] font-bold text-swiggy-mint">
+            <span class="w-1.5 h-1.5 rounded-full bg-swiggy-mint"></span>
+            <span>Ready: <span id="readyCount">3</span></span>
+          </div>
+          <div class="flex items-center gap-1 text-[10px] font-semibold text-swiggy-amber mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-swiggy-amber"></span>
+            <span>Waiting: <span id="waitingCount">5</span></span>
+          </div>
+        </div>
+
+        <!-- Three-Dot Demo Menu Trigger (⋮) -->
+        <button
+          id="menuBtn"
+          onclick="toggleDemoMenu(event)"
+          class="w-8 h-9 rounded-xl bg-elevated border border-theme flex items-center justify-center text-main hover:border-swiggy-orange active:scale-95 transition"
+          aria-label="Open Demo Controls Menu"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+            <circle cx="12" cy="19" r="2"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- IN-APP FLOATING THREE-DOT POPOVER MENU -->
+    <div id="demoMenuBackdrop" onclick="closeDemoMenu()" class="hidden fixed inset-0 z-40"></div>
+    <div id="demoMenuPopover" class="hidden absolute top-[58px] right-3.5 w-[224px] bg-glass border border-theme rounded-2xl shadow-2xl p-1.5 z-50">
+      <div class="px-2.5 py-1.5 text-[9.5px] font-bold uppercase tracking-wider text-muted border-b border-theme mb-1">
+        Live Demo Controls
+      </div>
+      <button
+        onclick="simulateMemberJoin()"
+        class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold text-main hover:bg-swiggy-orange/15 hover:text-swiggy-orange transition flex items-center gap-2"
+      >
+        <span>➕</span>
+        <span>Simulate Member Join</span>
+      </button>
+      <button
+        onclick="triggerAiAutoFill()"
+        class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold text-main hover:bg-swiggy-orange/15 hover:text-swiggy-orange transition flex items-center gap-2"
+      >
+        <span>✨</span>
+        <span>AI Auto-Fill &amp; Pay All</span>
+      </button>
+      <button
+        id="themeToggleBtn"
+        onclick="toggleTheme()"
+        class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold text-main hover:bg-swiggy-orange/15 hover:text-swiggy-orange transition flex items-center gap-2"
+      >
+        <span>☀️</span>
+        <span>Switch to Light Mode</span>
+      </button>
+      <div class="my-1 border-t border-theme"></div>
+      <button
+        onclick="resetJamRoom()"
+        class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold text-swiggy-red hover:bg-swiggy-red/10 transition flex items-center gap-2"
+      >
+        <span>↺</span>
+        <span>Reset Jam Room</span>
+      </button>
+    </div>
+
+    <!-- DISPATCHED BANNER (Hidden until Host Bell is clicked) -->
+    <div id="dispatchedBanner" class="hidden mx-3.5 mt-2 px-3 py-2 rounded-xl bg-swiggy-mint text-white shadow-md flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px] font-bold shrink-0">✓</span>
+        <div class="min-w-0">
+          <p class="text-[11px] font-display font-bold leading-tight truncate">Gate-Sync Dispatched!</p>
+          <p class="text-[9.5px] text-white/90 truncate">ETA 9:28 PM • Master OTP: <strong>4829</strong></p>
+        </div>
+      </div>
+      <button onclick="resetRoomLock()" class="text-[10px] font-bold bg-black/20 hover:bg-black/30 px-2 py-0.5 rounded-full shrink-0 ml-2">
+        Unlock
+      </button>
+    </div>
+
+    <!-- 2. VIRTUAL DINING TABLE ARENA (CENTER, ZERO OVERLAP) -->
+    <main class="flex-1 min-h-0 flex items-center justify-center overflow-hidden select-none">
+      <div class="table-stage">
+
+        <!-- Oval Dining Table: top: 64px, width: 166px, height: 196px (ends at y=260px) -->
+        <div
+          class="dining-table absolute left-1/2 -translate-x-1/2 rounded-[83px] flex flex-col items-center justify-between py-3 px-3 z-10"
+          style="top: 64px; width: 166px; height: 196px;"
+        >
+          <!-- Strictly constrained inner container (140px max) -->
+          <div class="w-[140px] h-full flex flex-col items-center justify-between text-center">
+            <!-- Top: Interactive Host Bell -->
+            <button
+              id="hostBellBtn"
+              onclick="triggerHostBell()"
+              class="px-2.5 py-1 rounded-full bg-swiggy-orange/15 border border-swiggy-orange/40 text-swiggy-orange text-[10px] font-display font-bold flex items-center gap-1 hover:bg-swiggy-orange/25 active:scale-95 transition"
+            >
+              <span id="bellIcon" class="inline-block">🔔</span>
+              <span id="bellLabel">Lock Order</span>
+            </button>
+
+            <!-- Center: Wallet Pot + Progress -->
+            <div class="flex flex-col items-center w-full">
+              <button
+                onclick="openDrawer('share')"
+                class="w-9 h-9 rounded-xl bg-gradient-to-br from-swiggy-orange to-swiggy-orangeDark text-white shadow-md flex items-center justify-center active:scale-95 transition mb-1.5"
+              >
+                <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                </svg>
+              </button>
+
+              <div class="font-display font-extrabold text-[13px] text-main leading-none">
+                ₹<span id="walletCurrent">350</span>
+                <span class="text-[11px] font-semibold text-muted">/ ₹800</span>
+              </div>
+
+              <!-- Thin Progress Bar -->
+              <div class="w-[116px] h-1.5 bg-black/25 dark:bg-black/40 rounded-full overflow-hidden mt-1.5 mb-1">
+                <div id="walletProgressBar" class="h-full bg-swiggy-orange rounded-full transition-all duration-500" style="width: 44%;"></div>
+              </div>
+
+              <!-- 2-Line Max Micro-Label -->
+              <p id="walletMicroLabel" class="text-[9.5px] font-medium text-muted leading-tight line-clamp-2 px-1">
+                ₹150 left for ₹0 delivery
+              </p>
+            </div>
+
+            <!-- Bottom Subtle Tag -->
+            <div class="text-[8.5px] font-bold uppercase tracking-widest text-muted/75 leading-none">
+              MULTI-RESTO • MCP
+            </div>
+          </div>
+        </div>
+
+        <!-- First 8 Seated Avatars Layer (Rendered via JS with exact pixel coordinates) -->
+        <div id="tableSeatsContainer" class="absolute inset-0 pointer-events-none"></div>
+
+      </div>
+    </main>
+
+    <!-- 3. DEDICATED SIDE-SCROLL MEMBERS STRIP (SOLVES >8 MEMBERS) -->
+    <section class="border-t border-theme bg-strip pt-2 pb-2.5 shrink-0 z-20">
+      <!-- Strip Header Row -->
+      <div class="px-3.5 mb-1.5 flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span class="font-display font-bold text-[11px] text-main">
+            All Members (<span id="totalMembersCount">8</span>)
+          </span>
+          <span id="overflowBadge" class="hidden px-1.5 py-0.2 rounded-full bg-swiggy-orange/20 border border-swiggy-orange/40 text-swiggy-orange text-[9.5px] font-extrabold">
+            +1 extra
+          </span>
+        </div>
+        <span class="text-[10px] font-medium text-muted">Swipe →</span>
+      </div>
+
+      <!-- Horizontally Scrollable Member Cards -->
+      <div
+        id="membersStrip"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar px-3.5 scroll-smooth"
+      >
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 4. ACTIVITY / EXPIRY STRIP & PINNED BOTTOM ORDERS CTA -->
+    <footer class="bg-surface border-t border-theme px-3.5 pt-2 safe-bottom shrink-0 z-20">
+      <!-- Live Toast & Countdown Row -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div id="liveToastPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-elevated border border-theme text-[10.5px] font-semibold text-main max-w-[58%] truncate">
+          <span id="liveToastDot" class="w-1.5 h-1.5 rounded-full bg-swiggy-orange shrink-0"></span>
+          <span id="liveToastText" class="truncate">Aarya joined</span>
+        </div>
+
+        <div class="flex flex-col items-end shrink-0">
+          <span class="text-[10.5px] font-semibold text-muted leading-none">
+            Expires <strong id="expiryTimer" class="text-main font-display tabular-nums">14:58</strong>
+          </span>
+          <div class="w-20 h-1 bg-elevated rounded-full overflow-hidden mt-1">
+            <div id="expiryBar" class="h-full bg-gradient-to-r from-swiggy-orange to-swiggy-red rounded-full transition-all duration-1000" style="width: 98%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pinned Swiggy Orange Orders CTA -->
+      <button
+        onclick="openDrawer('cart')"
+        class="w-full py-3 rounded-2xl bg-gradient-to-r from-swiggy-orange to-swiggy-orangeDark text-white font-display font-bold text-sm shadow-lg shadow-orange-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2"
+      >
+        <span class="text-xs">▲</span>
+        <span>Orders</span>
+        <span class="opacity-60">•</span>
+        <span id="ordersItemCount">6 items</span>
+      </button>
+    </footer>
+
+    <!-- MEMBER INSPECTOR MODAL -->
+    <div id="memberModalBackdrop" onclick="closeMemberModal()" class="hidden absolute inset-0 bg-black/60 backdrop-blur-[2px] z-40 flex items-center justify-center p-4">
+      <div id="memberModalCard" onclick="event.stopPropagation()" class="bg-surface w-full max-w-[310px] rounded-3xl p-4 shadow-2xl border border-theme">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- BOTTOM SLIDE-UP 3-TAB "ORDERS" DRAWER -->
+    <div id="drawerBackdrop" onclick="closeDrawer()" class="hidden absolute inset-0 bg-black/60 backdrop-blur-[2px] z-40"></div>
+    <div id="ordersDrawer" class="drawer-sheet translate-y-full absolute bottom-0 left-0 right-0 max-h-[82dvh] h-[82dvh] bg-surface rounded-t-[28px] shadow-2xl z-50 flex flex-col overflow-hidden border-t border-theme">
+      <!-- Drawer Header & Tabs -->
+      <div class="pt-2.5 pb-2.5 px-4 border-b border-theme shrink-0">
+        <div class="w-10 h-1 bg-muted/30 rounded-full mx-auto mb-2.5 cursor-pointer" onclick="closeDrawer()"></div>
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <h2 class="font-display font-extrabold text-[15px] text-main">Food Jam Orders</h2>
+            <p class="text-[10.5px] text-muted">Multi-Restaurant + Instamart • Block B Gate</p>
+          </div>
+          <button onclick="closeDrawer()" class="w-7 h-7 rounded-full bg-elevated border border-theme flex items-center justify-center text-muted hover:text-main text-xs font-bold">
+            ✕
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1 bg-elevated p-1 rounded-xl border border-theme">
+          <button id="tabBtn-cart" onclick="switchDrawerTab('cart')" class="py-1.5 rounded-lg text-[11px] font-bold transition bg-surface text-main shadow-xs">
+            Table Cart
+          </button>
+          <button id="tabBtn-share" onclick="switchDrawerTab('share')" class="py-1.5 rounded-lg text-[11px] font-bold transition text-muted">
+            My Share
+          </button>
+          <button id="tabBtn-gatesync" onclick="switchDrawerTab('gatesync')" class="py-1.5 rounded-lg text-[11px] font-bold transition text-muted">
+            Gate-Sync
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer Scrollable Body -->
+      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+
+        <!-- TAB 1: TABLE CART -->
+        <div id="tabPanel-cart" class="space-y-3">
+          <!-- Swiggy MCP AI Jam Host -->
+          <div class="bg-swiggy-orange/10 border border-swiggy-orange/30 rounded-2xl p-3">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-swiggy-orange text-white text-[9px] font-extrabold uppercase">Swiggy MCP</span>
+              <h3 class="font-display font-bold text-xs text-main">AI Jam Host Optimizer</h3>
+            </div>
+            <p class="text-[11px] text-muted mt-1 leading-snug">
+              Queries live menus to partition Pure-Veg &amp; Non-Veg bags and bundle Instamart sides.
+            </p>
+            <button
+              id="mcpRunBtn"
+              onclick="runMcpOptimization()"
+              class="mt-2.5 w-full py-2 rounded-xl bg-swiggy-orange hover:bg-swiggy-orangeDark text-white font-display font-bold text-xs shadow-sm active:scale-[0.98] transition"
+            >
+              ✨ Ask AI Jam Host (Swiggy MCP)
+            </button>
+            <div id="mcpTraceBox" class="hidden mt-2.5 bg-black/90 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] rounded-xl p-2.5 space-y-1 leading-relaxed"></div>
+          </div>
+
+          <!-- Restaurant A: Pure Veg Isolated Sub-Cart -->
+          <div class="bg-elevated rounded-2xl p-3 border border-theme">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded-sm border border-swiggy-mint flex items-center justify-center">
+                  <span class="w-1.5 h-1.5 rounded-full bg-swiggy-mint"></span>
+                </span>
+                <h4 class="font-display font-bold text-xs text-main">Pure Veg Kitchen (Resto A)</h4>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-swiggy-mint/15 text-swiggy-mint text-[9.5px] font-bold">
+                Sealed Veg Bag
+              </span>
+            </div>
+            <div class="space-y-1.5 text-xs text-main">
+              <div class="flex justify-between">
+                <span>Paneer Handi (Family Pack) × 1</span>
+                <span class="font-semibold">₹240</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Butter Tandoori Roti × 12</span>
+                <span class="font-semibold">₹180</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Restaurant B: Non-Veg Isolated Sub-Cart -->
+          <div class="bg-elevated rounded-2xl p-3 border border-theme">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded-sm border border-swiggy-red flex items-center justify-center">
+                  <span class="w-1.5 h-1.5 rounded-full bg-swiggy-red"></span>
+                </span>
+                <h4 class="font-display font-bold text-xs text-main">Biryani Express (Resto B)</h4>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-swiggy-red/15 text-swiggy-red text-[9.5px] font-bold">
+                Separate Bag
+              </span>
+            </div>
+            <div class="space-y-1.5 text-xs text-main">
+              <div class="flex justify-between">
+                <span>Hyderabadi Chicken Biryani (Jumbo) × 1</span>
+                <span class="font-semibold">₹280</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instamart Bulk Add-Ons -->
+          <div class="bg-elevated rounded-2xl p-3 border border-theme">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 text-[9px] font-extrabold">IM</span>
+                <h4 class="font-display font-bold text-xs text-main">Swiggy Instamart (Sides)</h4>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-400 text-[9.5px] font-bold">
+                Maxxsaver
+              </span>
+            </div>
+            <div class="space-y-1.5 text-xs text-main">
+              <div class="flex justify-between">
+                <span>Amul Masala Buttermilk × 4</span>
+                <span class="font-semibold">₹60</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Fresh Curd Tub (400g) × 1</span>
+                <span class="font-semibold">₹40</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MY SHARE -->
+        <div id="tabPanel-share" class="hidden space-y-3">
+          <div class="bg-elevated rounded-2xl p-4 border border-theme">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-display font-bold text-sm text-main">You (Host)</h3>
+                <p class="text-[11px] text-muted">Budget Cap: ₹130 • Pure Veg</p>
+              </div>
+              <span id="myPayStatusBadge" class="px-2.5 py-1 rounded-full bg-swiggy-amber/15 text-swiggy-amber text-[10px] font-bold">
+                Pending Pay
+              </span>
+            </div>
+
+            <div class="space-y-2 text-xs border-t border-b border-theme py-3">
+              <div class="flex justify-between text-main">
+                <span id="myDishName">Paneer Handi Share + 3 Rotis</span>
+                <span class="font-semibold" id="myDishPrice">₹95</span>
+              </div>
+              <div class="flex justify-between text-main">
+                <span>Amul Buttermilk × 1 + Curd Share</span>
+                <span class="font-semibold">₹22</span>
+              </div>
+              <div class="flex justify-between text-muted">
+                <span>Proportional GST &amp; Packaging</span>
+                <span>₹8</span>
+              </div>
+              <div class="flex justify-between text-swiggy-mint font-semibold">
+                <span>Delivery Fee (Jam Pooled)</span>
+                <span>₹0</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3">
+              <span class="font-display font-bold text-sm text-main">Your Exact Total</span>
+              <span class="font-display font-extrabold text-lg text-main">₹<span id="myTotalAmount">125</span></span>
+            </div>
+
+            <div class="mt-4 flex gap-2">
+              <button
+                onclick="swapMyDish()"
+                class="flex-1 py-2.5 rounded-xl border border-theme bg-surface text-xs font-bold text-main active:scale-95 transition"
+              >
+                🔄 Swap Dish
+              </button>
+              <button
+                id="paySwiggyMoneyBtn"
+                onclick="payMyShare()"
+                class="flex-[1.6] py-2.5 rounded-xl bg-swiggy-orange hover:bg-swiggy-orangeDark text-white text-xs font-display font-bold shadow-md active:scale-95 transition"
+              >
+                Pay ₹125 via Swiggy Money
+              </button>
+            </div>
+            <p class="text-[10px] text-center text-muted mt-2">
+              Swiggy Money Balance: <strong class="text-main">₹640</strong> • Instant Escrow
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB 3: GATE-SYNC -->
+        <div id="tabPanel-gatesync" class="hidden space-y-3">
+          <div class="bg-elevated rounded-2xl p-4 border border-theme">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-full bg-swiggy-orange/15 text-swiggy-orange text-[10px] font-bold">
+                Gate-Sync Active
+              </span>
+              <span class="text-[11px] font-bold text-main">9:20 PM – 9:30 PM</span>
+            </div>
+            <h3 class="font-display font-bold text-sm text-main">Hostel Block B — Main Gate</h3>
+            <p class="text-[11px] text-muted mt-1 leading-relaxed">
+              All sub-orders are ETA-aligned to arrive within the same 10-minute drop window before hostel curfew.
+            </p>
+
+            <div class="mt-3.5 bg-surface border border-dashed border-theme rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-muted">Master Handoff OTP</p>
+                <p class="text-[11px] text-main">Single code for all bags</p>
+              </div>
+              <div class="font-display font-extrabold text-xl tracking-widest text-swiggy-orange bg-swiggy-orange/10 px-3 py-1 rounded-lg border border-swiggy-orange/30">
+                4829
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Mess-Skip Streak -->
+          <div class="bg-elevated border border-theme rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-swiggy-orange">🔥 Mess-Skip Streak</span>
+              <span class="text-xs font-bold text-swiggy-mint">2 / 3 Jams Completed</span>
+            </div>
+            <h4 class="font-display font-bold text-sm text-main mt-1">1 more Jam to unlock ₹100 DineCash</h4>
+            <p class="text-[11px] text-muted mt-0.5">Redeemable on weekend off-campus Swiggy Dineout trips.</p>
+            <div class="grid grid-cols-3 gap-2 mt-3">
+              <div class="h-2 rounded-full bg-swiggy-mint"></div>
+              <div class="h-2 rounded-full bg-swiggy-mint"></div>
+              <div class="h-2 rounded-full bg-theme border border-theme"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FLOATING FEEDBACK TOAST -->
+    <div id="globalToast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-swiggy-orange text-white text-[11px] font-bold px-3.5 py-1.5 rounded-full shadow-xl z-50 whitespace-nowrap">
+      Room code 5040 copied!
+    </div>
+
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // --- CONSTANTS & INITIAL DATA ---
+    const GOAL_AMOUNT = 800;
+    const FREE_DELIVERY_THRESHOLD = 500;
+    const TOTAL_EXPIRY_SECONDS = 15 * 60;
+
+    // Exact coordinates for the first 8 seats in the 336x326 Table Stage
+    // Oval table is at top: 64px, height: 196px (ends at y=260px)
+    // Bottom seat is at top: 270px (10px clear gap below table)
+    const SEAT_POSITIONS = [
+      'top: 0px; left: 50%; transform: translateX(-50%);',       // 0: You (Host) - Top Center
+      'top: 68px; right: 4px;',                                  // 1: Aarya - Right Top
+      'top: 134px; right: 4px;',                                 // 2: Kabir - Right Mid
+      'top: 200px; right: 4px;',                                 // 3: Neha - Right Bottom
+      'top: 68px; left: 4px;',                                   // 4: Riya - Left Top
+      'top: 134px; left: 4px;',                                  // 5: Dev - Left Mid
+      'top: 200px; left: 4px;',                                  // 6: Priya - Left Bottom
+      'top: 270px; left: 50%; transform: translateX(-50%);'      // 7: Rohan - Bottom Center
+    ];
+
+    function getInitialMembers() {
+      return [
+        { id: 1, name: 'You (Host)', shortName: 'You (Host)', initials: 'YO', tint: 'bg-orange-500/20 text-orange-400', diet: 'veg', budget: 130, share: 125, ready: false, items: 'Paneer Handi Share + 3 Rotis + Buttermilk', isHost: true },
+        { id: 2, name: 'Aarya', shortName: 'Aarya', initials: 'AA', tint: 'bg-emerald-500/20 text-emerald-400', diet: 'veg', budget: 120, share: 115, ready: true, items: 'Paneer Handi Share + 3 Rotis + Curd' },
+        { id: 3, name: 'Kabir', shortName: 'Kabir', initials: 'KB', tint: 'bg-sky-500/20 text-sky-400', diet: 'nonveg', budget: 150, share: 140, ready: true, items: 'Jumbo Chicken Biryani Share + Buttermilk' },
+        { id: 4, name: 'Neha', shortName: 'Neha', initials: 'NH', tint: 'bg-purple-500/20 text-purple-400', diet: 'veg', budget: 120, share: 110, ready: false, items: 'Paneer Handi Share + 2 Rotis' },
+        { id: 5, name: 'Riya', shortName: 'Riya', initials: 'RY', tint: 'bg-lime-500/20 text-lime-400', diet: 'veg', budget: 120, share: 95, ready: true, items: 'Paneer Handi Share + 2 Rotis + Buttermilk' },
+        { id: 6, name: 'Dev', shortName: 'Dev', initials: 'DV', tint: 'bg-teal-500/20 text-teal-400', diet: 'nonveg', budget: 130, share: 120, ready: false, items: 'Chicken Biryani Share + Buttermilk' },
+        { id: 7, name: 'Priya', shortName: 'Priya', initials: 'PR', tint: 'bg-pink-500/20 text-pink-400', diet: 'veg', budget: 110, share: 105, ready: false, items: 'Paneer Handi Share + 2 Rotis' },
+        { id: 8, name: 'Rohan', shortName: 'Rohan', initials: 'RH', tint: 'bg-amber-500/20 text-amber-400', diet: 'nonveg', budget: 140, share: 135, ready: false, items: 'Jumbo Chicken Biryani Share + Curd' }
+      ];
+    }
+
+    const EXTRA_MEMBERS_POOL = [
+      { id: 9, name: 'Vikram', shortName: 'Vikram', initials: 'VK', tint: 'bg-indigo-500/20 text-indigo-400', diet: 'nonveg', budget: 140, share: 120, ready: true, items: 'Chicken Biryani Share + Buttermilk' },
+      { id: 10, name: 'Sneha', shortName: 'Sneha', initials: 'SN', tint: 'bg-rose-500/20 text-rose-400', diet: 'veg', budget: 115, share: 105, ready: false, items: 'Paneer Handi Share + 2 Rotis' },
+      { id: 11, name: 'Arjun', shortName: 'Arjun', initials: 'AR', tint: 'bg-cyan-500/20 text-cyan-400', diet: 'nonveg', budget: 150, share: 130, ready: true, items: 'Chicken Biryani Share + Curd' },
+      { id: 12, name: 'Meera', shortName: 'Meera', initials: 'MR', tint: 'bg-fuchsia-500/20 text-fuchsia-400', diet: 'veg', budget: 120, share: 110, ready: false, items: 'Paneer Handi Share + 3 Rotis' }
+    ];
+
+    const MY_DISH_OPTIONS = [
+      { name: 'Paneer Handi Share + 3 Rotis', price: 95 },
+      { name: 'High-Protein Dal Makhani + 3 Rotis', price: 90 },
+      { name: 'Veg Biryani Bowl + Raita', price: 105 }
+    ];
+
+    // --- STATE ---
+    let members = getInitialMembers();
+    let extraJoinedIndex = 0;
+    let remainingSeconds = 14 * 60 + 58;
+    let isRoomLocked = false;
+    let myDishIndex = 0;
+    let newlyJoinedId = null;
+
+    // --- RENDER TABLE SEATS (FIRST 8) ---
+    function renderTableSeats() {
+      const container = document.getElementById('tableSeatsContainer');
+      container.innerHTML = '';
+
+      members.slice(0, 8).forEach((user, idx) => {
+        const ringClass = user.ready ? 'ring-ready' : 'ring-waiting';
+        const dietDotColor = user.diet === 'veg' ? 'bg-swiggy-mint' : 'bg-swiggy-red';
+
+        const btn = document.createElement('button');
+        btn.className = 'pointer-events-auto absolute flex flex-col items-center focus:outline-none active:scale-95 transition-transform';
+        btn.style.cssText = SEAT_POSITIONS[idx];
+        btn.onclick = () => openMemberModal(user.id);
+
+        btn.innerHTML = `
+          <div class="relative w-[42px] h-[42px] rounded-full bg-surface ${ringClass} flex items-center justify-center font-display font-bold text-[11px] ${user.tint}">
+            <span>${user.initials}</span>
+            <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-surface flex items-center justify-center border border-theme">
+              <span class="w-2 h-2 rounded-full ${dietDotColor}"></span>
+            </span>
+          </div>
+          <span class="mt-0.5 text-[11px] font-semibold text-main leading-tight max-w-[74px] truncate">
+            ${user.shortName}
+          </span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    // --- RENDER HORIZONTAL SIDE-SCROLL MEMBERS STRIP (ALL MEMBERS) ---
+    function renderMembersStrip() {
+      const strip = document.getElementById('membersStrip');
+      strip.innerHTML = '';
+
+      members.forEach((user, idx) => {
+        const seatNumber = idx + 1;
+        const ringClass = user.ready ? 'ring-ready' : 'ring-waiting';
+        const dietDotColor = user.diet === 'veg' ? 'bg-swiggy-mint' : 'bg-swiggy-red';
+        const dietLabel = user.diet === 'veg' ? 'Pure Veg' : 'Non-Veg';
+        const statusText = user.ready ? `✓ Paid ₹${user.share}` : '⏳ Browsing';
+        const statusColor = user.ready ? 'text-swiggy-mint' : 'text-swiggy-amber';
+        const isNew = user.id === newlyJoinedId;
+
+        let tagHtml = '';
+        if (user.isHost) {
+          tagHtml = `<span class="px-1.5 py-0.2 rounded bg-swiggy-orange/15 text-swiggy-orange text-[8.5px] font-bold">Host</span>`;
+        } else if (seatNumber > 8) {
+          tagHtml = `<span class="px-1.5 py-0.2 rounded bg-swiggy-orange text-white text-[8.5px] font-bold">Seat #${seatNumber}</span>`;
+        }
+
+        const card = document.createElement('button');
+        card.id = `member-card-${user.id}`;
+        card.onclick = () => openMemberModal(user.id);
+        card.className = `min-w-[122px] flex-shrink-0 rounded-xl bg-surface border border-theme p-2 text-left flex flex-col gap-1 active:scale-95 transition ${isNew ? 'new-member-glow' : ''}`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="relative w-7 h-7 rounded-full bg-elevated ${ringClass} flex items-center justify-center font-display font-bold text-[10px] ${user.tint} shrink-0">
+              <span>${user.initials}</span>
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-surface flex items-center justify-center">
+                <span class="w-1.5 h-1.5 rounded-full ${dietDotColor}"></span>
+              </span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-bold text-main truncate leading-tight">${user.name}</div>
+              <div class="flex items-center gap-1 mt-0.5">${tagHtml || `<span class="text-[9px] text-muted">${dietLabel}</span>`}</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[9.5px] font-semibold pt-0.5 border-t border-theme/60">
+            <span class="${statusColor}">${statusText}</span>
+            ${tagHtml ? `<span class="text-[8.5px] text-muted">${dietLabel}</span>` : ''}
+          </div>
+        `;
+        strip.appendChild(card);
+      });
+
+      // Update Strip Header Count & Overflow Badge
+      document.getElementById('totalMembersCount').textContent = members.length;
+      const overflowBadge = document.getElementById('overflowBadge');
+      const extraCount = members.length - 8;
+      if (extraCount > 0) {
+        overflowBadge.textContent = `+${extraCount} extra`;
+        overflowBadge.classList.remove('hidden');
+      } else {
+        overflowBadge.classList.add('hidden');
+      }
+    }
+
+    // --- UPDATE STATS, WALLET & MY SHARE ---
+    function updateStatsAndWallet() {
+      const readyUsers = members.filter(m => m.ready);
+      const waitingUsers = members.filter(m => !m.ready);
+      const pooledAmount = readyUsers.reduce((sum, m) => sum + m.share, 0);
+
+      document.getElementById('readyCount').textContent = readyUsers.length;
+      document.getElementById('waitingCount').textContent = waitingUsers.length;
+      document.getElementById('walletCurrent').textContent = pooledAmount;
+
+      const pct = Math.min(100, Math.round((pooledAmount / GOAL_AMOUNT) * 100));
+      const bar = document.getElementById('walletProgressBar');
+      bar.style.width = pct + '%';
+
+      const microLabel = document.getElementById('walletMicroLabel');
+      const bellBtn = document.getElementById('hostBellBtn');
+
+      if (pooledAmount >= FREE_DELIVERY_THRESHOLD) {
+        bar.className = 'h-full bg-swiggy-mint rounded-full transition-all duration-500';
+        microLabel.innerHTML = `<span class="text-swiggy-mint font-bold">✓ ₹0 Delivery Unlocked</span>`;
+        if (!isRoomLocked) bellBtn.classList.add('bell-ready-glow');
+      } else {
+        bar.className = 'h-full bg-swiggy-orange rounded-full transition-all duration-500';
+        const left = FREE_DELIVERY_THRESHOLD - pooledAmount;
+        microLabel.textContent = `₹${left} left for ₹0 delivery`;
+        bellBtn.classList.remove('bell-ready-glow');
+      }
+
+      // Update Host's My Share tab
+      const me = members.find(m => m.id === 1);
+      const badge = document.getElementById('myPayStatusBadge');
+      const payBtn = document.getElementById('paySwiggyMoneyBtn');
+      if (me.ready) {
+        badge.className = 'px-2.5 py-1 rounded-full bg-swiggy-mint/15 text-swiggy-mint text-[10px] font-bold';
+        badge.textContent = 'Paid & Ready ✓';
+        payBtn.textContent = 'Paid via Swiggy Money ✓';
+        payBtn.className = 'flex-[1.6] py-2.5 rounded-xl bg-swiggy-mint text-white text-xs font-display font-bold shadow-sm transition';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full bg-swiggy-amber/15 text-swiggy-amber text-[10px] font-bold';
+        badge.textContent = 'Pending Pay';
+        payBtn.textContent = `Pay ₹${me.share} via Swiggy Money`;
+        payBtn.className = 'flex-[1.6] py-2.5 rounded-xl bg-swiggy-orange hover:bg-swiggy-orangeDark text-white text-xs font-display font-bold shadow-md active:scale-95 transition';
+      }
+    }
+
+    function renderAll() {
+      renderTableSeats();
+      renderMembersStrip();
+      updateStatsAndWallet();
+    }
+
+    // --- LIVE TOASTS ---
+    function setLiveActivity(text, type = 'join') {
+      const dot = document.getElementById('liveToastDot');
+      const label = document.getElementById('liveToastText');
+      label.textContent = text;
+      if (type === 'pay') dot.className = 'w-1.5 h-1.5 rounded-full bg-swiggy-mint shrink-0';
+      else if (type === 'leave') dot.className = 'w-1.5 h-1.5 rounded-full bg-muted shrink-0';
+      else dot.className = 'w-1.5 h-1.5 rounded-full bg-swiggy-orange shrink-0';
+    }
+
+    function showGlobalToast(msg) {
+      const toast = document.getElementById('globalToast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    // --- THREE-DOT DEMO MENU ---
+    function toggleDemoMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('demoMenuPopover');
+      const backdrop = document.getElementById('demoMenuBackdrop');
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        backdrop.classList.remove('hidden');
+      } else {
+        closeDemoMenu();
+      }
+    }
+
+    function closeDemoMenu() {
+      document.getElementById('demoMenuPopover').classList.add('hidden');
+      document.getElementById('demoMenuBackdrop').classList.add('hidden');
+    }
+
+    function simulateMemberJoin() {
+      closeDemoMenu();
+      if (extraJoinedIndex >= EXTRA_MEMBERS_POOL.length) {
+        showGlobalToast('Room full! Maximum 12 members reached');
+        return;
+      }
+
+      const newMember = { ...EXTRA_MEMBERS_POOL[extraJoinedIndex] };
+      extraJoinedIndex++;
+      members.push(newMember);
+      newlyJoinedId = newMember.id;
+
+      renderAll();
+      setLiveActivity(`${newMember.name} joined (Seat #${members.length})`, 'join');
+      showGlobalToast(`➕ ${newMember.name} joined! Added to All Members strip`);
+
+      // Smoothly scroll the horizontal strip to reveal the newly joined member
+      setTimeout(() => {
+        const strip = document.getElementById('membersStrip');
+        strip.scrollTo({ left: strip.scrollWidth, behavior: 'smooth' });
+      }, 60);
+
+      setTimeout(() => {
+        newlyJoinedId = null;
+      }, 2000);
+    }
+
+    function triggerAiAutoFill() {
+      closeDemoMenu();
+      members.forEach(m => { m.ready = true; });
+      renderAll();
+      setLiveActivity(`AI Jam Host locked all ${members.length} shares`, 'pay');
+      showGlobalToast('✨ All members paid! ₹0 Delivery Unlocked');
+    }
+
+    function toggleTheme() {
+      closeDemoMenu();
+      const htmlEl = document.documentElement;
+      const btn = document.getElementById('themeToggleBtn');
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        htmlEl.classList.add('light');
+        btn.innerHTML = '<span>🌙</span><span>Switch to Dark Mode</span>';
+      } else {
+        htmlEl.classList.remove('light');
+        htmlEl.classList.add('dark');
+        btn.innerHTML = '<span>☀️</span><span>Switch to Light Mode</span>';
+      }
+    }
+
+    function resetJamRoom() {
+      closeDemoMenu();
+      members = getInitialMembers();
+      extraJoinedIndex = 0;
+      remainingSeconds = 14 * 60 + 58;
+      isRoomLocked = false;
+      newlyJoinedId = null;
+      document.getElementById('bellLabel').textContent = 'Lock Order';
+      document.getElementById('dispatchedBanner').classList.add('hidden');
+      renderAll();
+      setLiveActivity('Aarya joined', 'join');
+      showGlobalToast('↺ Jam Room reset to initial state');
+    }
+
+    // --- HEADER & TABLE ACTIONS ---
+    function copyRoomCode() {
+      const el = document.createElement('textarea');
+      el.value = '5040';
+      document.body.appendChild(el);
+      el.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(el);
+      showGlobalToast('Code 5040 copied! Share on WhatsApp');
+    }
+
+    function triggerHostBell() {
+      const bell = document.getElementById('bellIcon');
+      bell.classList.remove('animate-bell');
+      void bell.offsetWidth;
+      bell.classList.add('animate-bell');
+
+      isRoomLocked = true;
+      document.getElementById('bellLabel').textContent = 'Locked';
+      document.getElementById('hostBellBtn').classList.remove('bell-ready-glow');
+      document.getElementById('dispatchedBanner').classList.remove('hidden');
+      setLiveActivity('Host locked & dispatched Jam!', 'pay');
+      showGlobalToast('🔔 Dispatched to Hostel Block B Gate!');
+    }
+
+    function resetRoomLock() {
+      isRoomLocked = false;
+      document.getElementById('bellLabel').textContent = 'Lock Order';
+      document.getElementById('dispatchedBanner').classList.add('hidden');
+      updateStatsAndWallet();
+    }
+
+    // --- MEMBER INSPECTOR MODAL ---
+    function openMemberModal(userId) {
+      const user = members.find(m => m.id === userId);
+      if (!user) return;
+      const seatIdx = members.findIndex(m => m.id === userId) + 1;
+      const dietLabel = user.diet === 'veg' ? 'Pure Veg (Sealed Bag)' : 'Non-Veg (Separate Bag)';
+      const dietClass = user.diet === 'veg' ? 'bg-swiggy-mint/15 text-swiggy-mint' : 'bg-swiggy-red/15 text-swiggy-red';
+
+      document.getElementById('memberModalCard').innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-full bg-elevated border border-theme flex items-center justify-center font-display font-bold text-xs ${user.tint}">
+              ${user.initials}
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-sm text-main">${user.name}</h3>
+              <p class="text-[11px] text-muted">Seat #${seatIdx} • Cap ₹${user.budget}</p>
+            </div>
+          </div>
+          <button onclick="closeMemberModal()" class="w-7 h-7 rounded-full bg-elevated border border-theme flex items-center justify-center text-muted text-xs font-bold">✕</button>
+        </div>
+        <div class="mb-3">
+          <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${dietClass}">${dietLabel}</span>
+        </div>
+        <div class="bg-elevated rounded-xl p-2.5 text-xs text-main mb-3.5 border border-theme">
+          <p class="text-[10px] font-bold uppercase text-muted mb-0.5">Selected Items</p>
+          <p class="font-medium">${user.items}</p>
+          <p class="mt-1 font-display font-bold text-swiggy-orange">Exact Share: ₹${user.share}</p>
+        </div>
+        <button
+          onclick="toggleMemberReady(${user.id})"
+          class="w-full py-2.5 rounded-xl font-display font-bold text-xs transition active:scale-95 ${
+            user.ready
+              ? 'bg-swiggy-amber/20 text-swiggy-amber border border-swiggy-amber/30'
+              : 'bg-swiggy-mint text-white shadow-md'
+          }"
+        >
+          ${user.ready ? 'Mark as Waiting (Demo)' : 'Mark Ready & Paid ✓'}
+        </button>
+      `;
+
+      document.getElementById('memberModalBackdrop').classList.remove('hidden');
+    }
+
+    function closeMemberModal() {
+      document.getElementById('memberModalBackdrop').classList.add('hidden');
+    }
+
+    function toggleMemberReady(userId) {
+      const user = members.find(m => m.id === userId);
+      if (!user) return;
+      user.ready = !user.ready;
+      renderAll();
+      closeMemberModal();
+      if (user.ready) {
+        setLiveActivity(`${user.name} paid ₹${user.share}`, 'pay');
+      } else {
+        setLiveActivity(`${user.name} is browsing`, 'leave');
+      }
+    }
+
+    // --- 3-TAB ORDERS DRAWER ---
+    function openDrawer(tab = 'cart') {
+      switchDrawerTab(tab);
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('ordersDrawer').classList.remove('translate-y-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('ordersDrawer').classList.add('translate-y-full');
+      setTimeout(() => {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+      }, 220);
+    }
+
+    function switchDrawerTab(tab) {
+      ['cart', 'share', 'gatesync'].forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        const panel = document.getElementById(`tabPanel-${t}`);
+        if (t === tab) {
+          btn.className = 'py-1.5 rounded-lg text-[11px] font-bold transition bg-surface text-main shadow-xs';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'py-1.5 rounded-lg text-[11px] font-bold transition text-muted';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function swapMyDish() {
+      myDishIndex = (myDishIndex + 1) % MY_DISH_OPTIONS.length;
+      const dish = MY_DISH_OPTIONS[myDishIndex];
+      const me = members.find(m => m.id === 1);
+      me.share = dish.price + 30;
+      me.items = `${dish.name} + Buttermilk`;
+
+      document.getElementById('myDishName').textContent = dish.name;
+      document.getElementById('myDishPrice').textContent = `₹${dish.price}`;
+      document.getElementById('myTotalAmount').textContent = me.share;
+      renderAll();
+      showGlobalToast(`Swapped to ${dish.name}`);
+    }
+
+    function payMyShare() {
+      const me = members.find(m => m.id === 1);
+      if (me.ready) {
+        showGlobalToast('Already settled via Swiggy Money!');
+        return;
+      }
+      me.ready = true;
+      renderAll();
+      setLiveActivity(`You paid ₹${me.share} via Swiggy Money`, 'pay');
+      showGlobalToast(`✅ ₹${me.share} paid via Swiggy Money!`);
+    }
+
+    function runMcpOptimization() {
+      const traceBox = document.getElementById('mcpTraceBox');
+      const btn = document.getElementById('mcpRunBtn');
+      traceBox.classList.remove('hidden');
+      btn.disabled = true;
+      btn.textContent = '⏳ Querying Swiggy MCP Servers...';
+
+      const steps = [
+        '> POST mcp.swiggy.com/food [partition: Veg & Non-Veg]',
+        '> Matched 2 ETA-aligned kitchens (22m prep) -> Sealed bags',
+        '> POST mcp.swiggy.com/im [add: Buttermilk x4, Curd x1]',
+        '> Applied Maxxsaver + Student Rewards -> Saved ₹245 ✓'
+      ];
+
+      traceBox.innerHTML = '';
+      steps.forEach((line, idx) => {
+        setTimeout(() => {
+          const div = document.createElement('div');
+          div.textContent = line;
+          traceBox.appendChild(div);
+          if (idx === steps.length - 1) {
+            btn.disabled = false;
+            btn.textContent = '✓ Cart Optimized via Swiggy MCP';
+            showGlobalToast('✨ Swiggy MCP saved ₹245!');
+          }
+        }, idx * 500);
+      });
+    }
+
+    // --- COUNTDOWN TIMER ---
+    function startExpiryTimer() {
+      const timerEl = document.getElementById('expiryTimer');
+      const barEl = document.getElementById('expiryBar');
+      setInterval(() => {
+        if (isRoomLocked || remainingSeconds <= 0) return;
+        remainingSeconds--;
+        const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        const s = String(remainingSeconds % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+        barEl.style.width = `${(remainingSeconds / TOTAL_EXPIRY_SECONDS) * 100}%`;
+      }, 1000);
+    }
+
+    // --- INIT ---
+    window.onload = function () {
+      renderAll();
+      startExpiryTimer();
+    };
+  </script>
+</body>
+</html>
