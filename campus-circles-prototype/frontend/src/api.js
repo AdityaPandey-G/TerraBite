@@ -17,5 +17,6 @@ export const api = {
   joinGroup: (body) => request("/groups/join", { method: "POST", body: JSON.stringify(body) }),
   getCart: (groupId) => request(`/groups/${groupId}/cart`),
   updateCart: (groupId, body) => request(`/groups/${groupId}/cart`, { method: "PATCH", body: JSON.stringify(body) }),
-  placeOrder: (groupId) => request(`/orders/group/${groupId}`, { method: "POST" })
+  placeOrder: (groupId) => request(`/orders/group/${groupId}`, { method: "POST" }),
+  placeBulkOrder: (body) => request("/bulk-orders", { method: "POST", body: JSON.stringify(body) })
 };

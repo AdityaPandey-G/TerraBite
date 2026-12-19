@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { menuItems as starterMenu, sampleGroups } from "./data";
 import { api } from "./api";
+import { getBulkPricing } from "./bulkOrder";
 
 const money = (n) => `₹${n}`;
 
@@ -24,6 +25,8 @@ function App() {
   const [hostel, setHostel] = useState("Boys Hostel 2");
   const [joinCode, setJoinCode] = useState("");
   const [notice, setNotice] = useState("");
+  const [bulkCart, setBulkCart] = useState({});
+  const [bulkOrderCode, setBulkOrderCode] = useState("");
 
   React.useEffect(() => {
     Promise.all([api.getMenu(), api.getGroups()])
@@ -39,6 +42,11 @@ function App() {
   const delivery = subtotal > 399 ? 0 : 25;
   const total = subtotal + delivery;
   const itemCount = Object.values(cart).reduce((a, b) => a + b, 0);
+  const bulkItems = menuItems.filter(item => bulkCart[item.id] > 0);
+  const bulkCount = Object.values(bulkCart).reduce((sum, quantity) => sum + quantity, 0);
+  const bulkSubtotal = bulkItems.reduce((sum, item) => sum + item.price * bulkCart[item.id], 0);
+  const bulkPricing = getBulkPricing(bulkCount, bulkSubtotal);
+  const bulkDelivery = bulkPricing.discountedSubtotal > 399 ? 0 : 25;
 
   const toast = (message) => {
     setNotice(message);
@@ -149,6 +157,7 @@ function App() {
                   <button className="btn btn-primary" onClick={() => setPage("create")}>Create a group <ArrowRight size={17} /></button>
                   <button className="btn btn-light" onClick={() => setPage("join")}>Join with code</button>
                 </div>
+                <div className="hero-actions"><button className="btn btn-light" onClick={() => setPage("bulk")}>Group Feast</button></div>
                 <div className="hero-note"><Users size={15} /> Your hostel gang is just one link away</div>
               </div>
               <div className="hero-art">
@@ -201,6 +210,30 @@ function App() {
             </div>
           </section>
         )}
+
+        {page === "bulk" && (
+          <section className="workspace bulk-workspace">
+            <button className="back-link" onClick={goHome}><ArrowLeft size={16} /> Back to campus</button>
+            <div className="page-title"><span className="eyebrow muted">ONE BUYER · ONE LARGE ORDER</span><h1>Group Bulk Order</h1><p>Build a single cart for your office, party, or gathering. No invites needed.</p></div>
+            <div className="bulk-layout">
+              <div className="menu-grid bulk-menu-grid">
+                {menuItems.map(item => <FoodCard key={item.id} item={item} quantity={bulkCart[item.id] || 0} onAdd={() => setBulkCart(prev => ({ ...prev, [item.id]: (prev[item.id] || 0) + 1 }))} onRemove={() => setBulkCart(prev => ({ ...prev, [item.id]: Math.max(0, (prev[item.id] || 0) - 1) }))} />)}
+              </div>
+              <aside className="cart-preview bulk-summary">
+                <div className="cart-title"><h3>Bulk cart</h3><span>{bulkCount} items</span></div>
+                {bulkItems.length === 0 ? <div className="cart-empty"><span>🛒</span><b>Your bulk cart is empty</b><small>Add quantities for your group.</small></div> : bulkItems.map(item => <div className="mini-cart-item" key={item.id}><span>{item.emoji}</span><div><b>{item.name}</b><small>{money(item.price)} × {bulkCart[item.id]}</small></div><strong>{money(item.price * bulkCart[item.id])}</strong></div>)}
+                <div className="bulk-tier-list">{[{ min: 10, label: "10–19 items", rate: "10%" }, { min: 20, label: "20–39 items", rate: "15%" }, { min: 40, label: "40+ items", rate: "25%" }].map(tier => <div className={bulkCount >= tier.min ? "bulk-tier active" : "bulk-tier"} key={tier.min}><span>{tier.label}</span><b>{tier.rate} off</b></div>)}</div>
+                {bulkPricing.nextTier && <div className="bulk-progress"><div className="bulk-progress-track"><span style={{ width: `${Math.min(100, bulkCount / bulkPricing.nextTier.min * 100)}%` }} /></div><small>{Math.max(0, bulkPricing.nextTier.min - bulkCount)} more item{bulkPricing.nextTier.min - bulkCount === 1 ? "" : "s"} to unlock {bulkPricing.nextTier.label}</small></div>}
+                <div className="cart-total"><span>Original subtotal</span><b>{money(bulkSubtotal)}</b></div>
+                <div className="cart-total"><span>{bulkPricing.tier?.label || "Discount"}</span><b className="green-text">− {money(bulkPricing.savings)}</b></div>
+                <div className="cart-total"><span>Discounted subtotal</span><b>{money(bulkPricing.discountedSubtotal)}</b></div>
+                <div className="cart-total"><span>Delivery</span><b>{bulkDelivery ? money(bulkDelivery) : "FREE"}</b></div>
+                <button className="btn btn-primary full-btn" disabled={!bulkCount} onClick={async () => { try { const order = await api.placeBulkOrder({ buyerName: "Student", hostel: "Boys Hostel 2", items: bulkItems.map(item => ({ menuItemId: item._id || item.id, quantity: bulkCart[item.id] })) }); setBulkOrderCode(order.orderCode); setBulkCart({}); setPage("bulk-confirmation"); } catch (error) { toast(error.message); } }}>Place bulk order <ArrowRight size={16} /></button>
+              </aside>
+            </div>
+          </section>
+        )}
+        {page === "bulk-confirmation" && <section className="form-page tracking-page"><div className="success-mark"><Check size={30} /></div><span className="eyebrow muted">BULK ORDER CONFIRMED</span><h1>Your group order is placed!</h1><p className="tracking-sub">One buyer, one order. Order #{bulkOrderCode}</p><button className="btn btn-primary" onClick={goHome}>Back to campus <Home size={16} /></button></section>}
 
         {page === "join" && (
           <section className="form-page">
