@@ -1,0 +1,32 @@
+campus-circles-prototype/
+├── backend/
+│   ├── config/
+│   │   └── db.js
+│   ├── controllers/
+│   │   ├── groupController.js
+│   │   ├── menuController.js
+│   │   └── orderController.js
+│   ├── data/
+│   │   └── menu.js
+│   ├── models/
+│   │   ├── Group.js
+│   │   ├── MenuItem.js
+│   │   └── Order.js
+│   ├── routes/
+│   │   ├── groupRoutes.js
+│   │   ├── menuRoutes.js
+│   │   └── orderRoutes.js
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+├── src/
+│   ├── api.js
+│   ├── App.jsx
+│   ├── data.js
+│   ├── main.jsx
+│   └── styles.css
+├── .gitignore
+├── index.html
+├── package.json
+├── README.md
+└── vite.config.js
